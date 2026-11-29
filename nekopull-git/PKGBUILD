@@ -2,8 +2,8 @@
 
 pkgname=nekopull-git
 _pkgname=nekopull
-pkgver=0.3.1.r0.g77806fcb9f
-pkgrel=2
+pkgver=0.3.2.r5.g03317f265b
+pkgrel=1
 pkgdesc='Poll nekoBT by media id and hand new episodes to Transmission'
 arch=('any')
 url='https://github.com/tunaflsh/nekopull'
@@ -39,6 +39,10 @@ prepare() {
 build() {
   cd "$_pkgname"
   python -m build --wheel --no-isolation
+
+  install -d "$srcdir/completions"
+  python -m nekopull completion bash > "$srcdir/completions/nekopull.bash"
+  python -m nekopull completion zsh > "$srcdir/completions/_nekopull"
 }
 
 check() {
@@ -55,4 +59,9 @@ package() {
   # the upstream name here rather than the -git one.
   install -Dm644 config.example.toml "$pkgdir/usr/share/doc/$_pkgname/config.example.toml"
   install -Dm644 systemd/nekopull.service "$pkgdir/usr/lib/systemd/user/nekopull.service"
+
+  install -Dm644 "$srcdir/completions/nekopull.bash" \
+    "$pkgdir/usr/share/bash-completion/completions/nekopull"
+  install -Dm644 "$srcdir/completions/_nekopull" \
+    "$pkgdir/usr/share/zsh/site-functions/_nekopull"
 }
