@@ -1,8 +1,8 @@
 # Maintainer: tunaflsh <tunaflish.ai@gmail.com>
 pkgname=cua-driver-git
 _pkgname=cua
-pkgver=0.47.14.r9.g1fb3c082a
-pkgrel=1
+pkgver=0.47.19.r733.gdf540be00
+pkgrel=2
 pkgdesc="Desktop control daemon (cua-driver-rs) from tunaflsh/cua — background window driving, clicks, typing, browser automation via MCP"
 arch=('x86_64')
 url="https://github.com/tunaflsh/cua"

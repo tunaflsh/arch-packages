@@ -8,12 +8,12 @@ post_install() {
     echo ""
     echo "==> If you previously installed via the official installer"
     echo "    (cua.ai/driver/install.sh), a stale copy may still be on PATH:"
-    echo "    rm -f ~/.local/bin/cua-driver && rm -rf ~/.cua-driver"
+    echo "    rm -f ~/.local/bin/cua-driver && rm -rf ~/.cua-driver/packages"
     echo "    (check: which cua-driver should now show /usr/bin/cua-driver)"
 }
 
 post_upgrade() {
     echo ""
     echo "==> cua-driver upgraded to ${1} (git build)"
-    echo "    Restart the daemon: systemctl --user restart cua-driver"
+    echo "    Restart the daemon: systemctl --user try-restart cua-driver"
 }
