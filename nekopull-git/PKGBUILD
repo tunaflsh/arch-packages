@@ -2,7 +2,7 @@
 
 pkgname=nekopull-git
 _pkgname=nekopull
-pkgver=0.3.2.r5.g03317f265b
+pkgver=0.4.0.r0.gd803228698
 pkgrel=1
 pkgdesc='Poll nekoBT by media id and hand new episodes to Transmission'
 arch=('any')

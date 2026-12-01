@@ -1,9 +1,15 @@
 post_install() {
   cat <<'MSG'
 nekopull ships a systemd user service that polls nekoBT continuously and
-watches ~/.config/nekopull/config.toml for changes. To switch it on:
+watches ~/.config/nekopull/config.toml for changes. It runs under
+graphical-session.target so keyring prompts have a display:
 
   systemctl --user enable --now nekopull.service
+
+On a headless machine, enable it under default.target instead:
+
+  systemctl --user add-wants default.target nekopull.service
+  systemctl --user start nekopull.service
 
 Start from /usr/share/doc/nekopull/config.example.toml.
 MSG
@@ -34,6 +40,33 @@ disable may report that nekopull.timer does not exist: the unit is gone from
 this version, though it still removes the leftover enable symlink. If the
 symlink survives, remove it by hand:
   rm ~/.config/systemd/user/timers.target.wants/nekopull.timer
+MSG
+  fi
+
+  # Default state_path moved from ~/.config/nekopull/state.db to
+  # ~/.local/state/nekopull/state.db in 0.3.2.r3 (part of 0.4.0).
+  if [[ -n ${2:-} ]] && (( $(vercmp "$2" 0.3.2.r3) < 0 )); then
+    cat <<'MSG'
+
+0.4.0 moved the default state file to ~/.local/state/nekopull/state.db. If you
+have not set state_path in config.toml, move your existing database before
+restarting the service:
+
+  mkdir -p ~/.local/state/nekopull && mv ~/.config/nekopull/state.db ~/.local/state/nekopull/state.db
+MSG
+  fi
+
+  # 0.4.0 moved nekopull.service from default.target to graphical-session.target.
+  if [[ -n ${2:-} ]] && (( $(vercmp "$2" 0.3.0) >= 0 && $(vercmp "$2" 0.4.0) < 0 )); then
+    cat <<'MSG'
+
+0.4.0 moved nekopull.service from default.target to graphical-session.target
+so keyring prompts have a display. If the service is enabled on a desktop
+session, update its target symlink:
+
+  systemctl --user reenable nekopull.service
+
+On a headless machine, leave it under default.target as is.
 MSG
   fi
 }
