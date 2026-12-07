@@ -2,13 +2,13 @@
 
 pkgname=nekopull-git
 _pkgname=nekopull
-pkgver=0.5.0.r0.g3c5360c55d
+pkgver=1.1.1.r0.g7f5f72ede5
 pkgrel=1
 pkgdesc='Poll nekoBT by media id and hand new episodes to Transmission'
 arch=('any')
 url='https://github.com/tunaflsh/nekopull'
 license=('MIT')
-depends=('python>=3.11')
+depends=('python>=3.11' 'python-tomlkit>=0.12')
 optdepends=('libsecret: keep the API key and client credentials in the Secret Service')
 makedepends=('git' 'python-build' 'python-installer' 'python-setuptools' 'python-wheel')
 provides=("$_pkgname")
