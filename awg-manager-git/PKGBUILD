@@ -83,6 +83,8 @@ package() {
     "$pkgdir/usr/lib/sysctl.d/30-awg-manager.conf"
   install -Dm644 tmpfiles.d/awg-manager.conf \
     "$pkgdir/usr/lib/tmpfiles.d/awg-manager.conf"
+  install -Dm644 firewalld/services/awg-manager.xml \
+    "$pkgdir/usr/lib/firewalld/services/awg-manager.xml"
   install -Dm644 systemd/system/awg-manager-ddns.service \
     "$pkgdir/usr/lib/systemd/system/awg-manager-ddns.service"
   install -Dm644 systemd/user/awg-manager-ddns.service \
