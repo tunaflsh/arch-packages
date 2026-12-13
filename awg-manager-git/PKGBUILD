@@ -1,0 +1,88 @@
+# Maintainer: tunaflsh <tunaflish.ai@gmail.com>
+
+pkgname=awg-manager-git
+_pkgname=awg-manager
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc='Standalone CLI and Netlink DDNS daemon for managing an AmneziaWG VPN host'
+arch=('x86_64' 'aarch64')
+url='https://github.com/tunaflsh/awg-manager'
+license=('MIT')
+depends=('amneziawg-tools')
+optdepends=(
+  'amneziawg-dkms: kernel-space AmneziaWG module'
+  'amneziawg-go: userspace AmneziaWG implementation'
+  'firewalld: automatic firewall configuration via awg-manager setup'
+  'networkmanager: static IPv6 interface ID token configuration via awg-manager setup'
+)
+makedepends=('git' 'go')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+install="${pkgname}.install"
+source=("$_pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+  local _desc
+  if _desc=$(git describe --abbrev=10 --long --tags --match 'v*' 2>/dev/null); then
+    printf '%s' "$_desc" | sed 's/^v//; s/^\([^-]*\)-\([0-9]*\)-g/\1.r\2.g/'
+    return
+  fi
+  printf '0.1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=10 HEAD)"
+}
+
+prepare() {
+  git -C "$srcdir/$_pkgname" clean -dfx
+  cd "$srcdir/$_pkgname"
+  export GOPATH="$srcdir/gopath"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "$_pkgname"
+  export CGO_ENABLED=0
+  export GOPATH="$srcdir/gopath"
+
+  local _commit _date
+  _commit=$(git rev-parse --short=10 HEAD)
+  _date=$(git show -s --format=%cI HEAD)
+
+  go build \
+    -trimpath \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-s -w \
+      -X github.com/tunaflsh/awg-manager/internal/cli.Version=$pkgver \
+      -X github.com/tunaflsh/awg-manager/internal/cli.Commit=$_commit \
+      -X github.com/tunaflsh/awg-manager/internal/cli.Date=$_date" \
+    -o "$_pkgname" \
+    ./cmd/awg-manager
+
+  install -d "$srcdir/completions"
+  ./"$_pkgname" completion bash > "$srcdir/completions/$_pkgname.bash"
+  ./"$_pkgname" completion zsh  > "$srcdir/completions/_$_pkgname"
+  ./"$_pkgname" completion fish > "$srcdir/completions/$_pkgname.fish"
+}
+
+check() {
+  cd "$_pkgname"
+  export GOPATH="$srcdir/gopath"
+  go test -mod=readonly ./...
+}
+
+package() {
+  cd "$_pkgname"
+
+  install -Dm755 "$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 examples/config.toml "$pkgdir/usr/share/doc/$_pkgname/config.toml.example"
+
+  install -Dm644 "$srcdir/completions/$_pkgname.bash" \
+    "$pkgdir/usr/share/bash-completion/completions/$_pkgname"
+  install -Dm644 "$srcdir/completions/_$_pkgname" \
+    "$pkgdir/usr/share/zsh/site-functions/_$_pkgname"
+  install -Dm644 "$srcdir/completions/$_pkgname.fish" \
+    "$pkgdir/usr/share/fish/vendor_completions.d/$_pkgname.fish"
+}

@@ -1,0 +1,22 @@
+post_install() {
+  cat <<'MSG'
+Initialize a configuration file and preview host setup:
+
+  sudo awg-manager init --endpoint vpn.example.org
+  sudo awg-manager setup --dry-run
+  sudo awg-manager setup
+
+A commented example config is installed at:
+  /usr/share/doc/awg-manager/config.toml.example
+MSG
+}
+
+post_upgrade() {
+  cat <<'MSG'
+If the DDNS daemon is running, restart it to load the new binary:
+
+  sudo systemctl try-restart awg-manager-ddns.service
+  # or, if using a user unit:
+  systemctl --user try-restart awg-manager-ddns.service
+MSG
+}
