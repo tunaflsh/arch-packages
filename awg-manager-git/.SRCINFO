@@ -15,6 +15,7 @@ pkgbase = awg-manager-git
 	optdepends = firewalld: automatic firewall configuration via awg-manager setup
 	optdepends = networkmanager: static IPv6 interface ID token configuration via awg-manager setup
 	optdepends = openssh: direct SSH provisioning and diffing for UDP relay VPSes via awg-manager relay
+	optdepends = upcloud-cli: on-demand UpCloud relay VM rotation via awg-manager relay rotate/down
 	provides = awg-manager
 	conflicts = awg-manager
 	source = awg-manager::git+https://github.com/tunaflsh/awg-manager.git
