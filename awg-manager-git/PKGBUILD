@@ -14,6 +14,7 @@ optdepends=(
   'amneziawg-go: userspace AmneziaWG implementation'
   'firewalld: automatic firewall configuration via awg-manager setup'
   'networkmanager: static IPv6 interface ID token configuration via awg-manager setup'
+  'openssh: direct SSH provisioning and diffing for UDP relay VPSes via awg-manager relay'
 )
 makedepends=('git' 'go')
 provides=("$_pkgname")
