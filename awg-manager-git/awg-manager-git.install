@@ -30,7 +30,16 @@ If the DDNS daemon is running, restart it to load the updated binary:
 
   sudo systemctl try-restart awg-manager-ddns.service
   # or, if using the user unit:
-  systemctl --user reenable awg-manager-ddns.service
   systemctl --user try-restart awg-manager-ddns.service
 MSG
+
+  if (( $(vercmp "$2" 0.1.1) < 0 )); then
+    cat <<'MSG'
+
+Note: upgrading from < 0.1.1 — the user DDNS unit now orders under
+graphical-session.target; reenable it once if you use the user unit:
+
+  systemctl --user reenable awg-manager-ddns.service
+MSG
+  fi
 }
