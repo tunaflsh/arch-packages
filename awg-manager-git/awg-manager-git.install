@@ -7,11 +7,18 @@ Initialize /etc/awg-manager/config.toml and reconcile runtime host settings:
   sudo awg-manager setup
   sudo systemctl enable --now awg-quick@awg0
 
-If using the built-in DDNS daemon, enable either the system or user unit:
+If using the built-in DDNS daemon, enable either the system unit (recommended
+for unattended servers with systemd-creds/file) or the user unit (ordered under
+graphical-session.target so pass/GPG pinentry prompts have a display):
 
   sudo systemctl enable --now awg-manager-ddns.service
-  # or, for pass/GPG user-session tokens:
+  # or, for graphical-session pass/GPG tokens:
   systemctl --user enable --now awg-manager-ddns.service
+
+On a headless machine using the user unit, attach it to default.target instead:
+
+  systemctl --user add-wants default.target awg-manager-ddns.service
+  systemctl --user start awg-manager-ddns.service
 
 Example config: /usr/share/doc/awg-manager/config.toml.example
 MSG
@@ -23,6 +30,7 @@ If the DDNS daemon is running, restart it to load the updated binary:
 
   sudo systemctl try-restart awg-manager-ddns.service
   # or, if using the user unit:
+  systemctl --user reenable awg-manager-ddns.service
   systemctl --user try-restart awg-manager-ddns.service
 MSG
 }
