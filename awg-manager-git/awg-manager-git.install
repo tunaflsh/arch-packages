@@ -7,18 +7,10 @@ Initialize /etc/awg-manager/config.toml and reconcile runtime host settings:
   sudo awg-manager setup
   sudo systemctl enable --now awg-quick@awg0
 
-If using the built-in DDNS daemon, enable either the system unit (recommended
-for unattended servers with systemd-creds/file) or the user unit (ordered under
-graphical-session.target so pass/GPG pinentry prompts have a display):
+If using the built-in DDNS daemon, enable the system unit (recommended with
+systemd-creds encrypted credentials in /etc/credstore.encrypted/):
 
   sudo systemctl enable --now awg-manager-ddns.service
-  # or, for graphical-session pass/GPG tokens:
-  systemctl --user enable --now awg-manager-ddns.service
-
-On a headless machine using the user unit, attach it to default.target instead:
-
-  systemctl --user add-wants default.target awg-manager-ddns.service
-  systemctl --user start awg-manager-ddns.service
 
 Example config: /usr/share/doc/awg-manager/config.toml.example
 MSG
@@ -29,17 +21,21 @@ post_upgrade() {
 If the DDNS daemon is running, restart it to load the updated binary:
 
   sudo systemctl try-restart awg-manager-ddns.service
-  # or, if using the user unit:
-  systemctl --user try-restart awg-manager-ddns.service
 MSG
 
-  if (( $(vercmp "$2" 0.1.1) < 0 )); then
+  if (( $(vercmp "$2" 0.3.0) < 0 )); then
     cat <<'MSG'
 
-Note: upgrading from < 0.1.1 — the user DDNS unit now orders under
-graphical-session.target; reenable it once if you use the user unit:
+Note: upgrading from < 0.3.0 — breaking configuration changes:
+  1. ddns.ip_family moved to server.endpoint_family (default "ipv4"; set
+     endpoint_family = "ipv6" for IPv6-only hosts). relays.<name>.listen_family
+     defaults to "ipv4" and remote_family inherits server.endpoint_family.
+  2. User config (~/.config/awg-manager/config.toml), user relay state, and
+     systemd/user/awg-manager-ddns.service were removed. Use
+     /etc/awg-manager/config.toml, /var/lib/awg-manager/relays.json, and the
+     system awg-manager-ddns.service. If the old user unit was enabled:
 
-  systemctl --user reenable awg-manager-ddns.service
+       systemctl --user disable --now awg-manager-ddns.service
 MSG
   fi
 }
