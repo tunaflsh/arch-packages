@@ -56,4 +56,18 @@ you can optionally remove the legacy masquerade rule:
   sudo firewall-cmd --permanent --zone=home --remove-masquerade && sudo firewall-cmd --reload
 MSG
   fi
+
+  if (( $(vercmp "$2" 0.4.0) < 0 )); then
+    cat <<'MSG'
+
+Note: upgrading from < 0.4.0 — breaking config schema changes in /etc/awg-manager/config.toml:
+  1. Remove ddns.interface and [host.ipv6_token] table; use host.interface
+     (empty = auto: default route, Ethernet before Wi-Fi) and host.ipv6_token = "::..."
+     (empty = disabled).
+  2. Remove server.relay_state_file (use $AWG_MANAGER_RELAY_STATE if overriding
+     <state_dir>/relays.json).
+  3. Use explicit absolute paths for relay ssh_identity/ssh_public_key ("~/"
+     expansion was removed).
+MSG
+  fi
 }
