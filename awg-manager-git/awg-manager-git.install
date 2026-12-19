@@ -40,4 +40,20 @@ Note: upgrading from < 0.3.0 — breaking configuration changes:
        sudo systemctl enable --now awg-manager-ddns.service
 MSG
   fi
+
+  if (( $(vercmp "$2" 0.3.1) < 0 )); then
+    cat <<'MSG'
+
+Note: upgrading from < 0.3.1 — firewalld now isolates the tunnel interface in
+a dedicated "awg-manager" zone with an "awg-manager-forward" policy blocking
+LAN/link-local forwarding. Run setup to migrate awg0 out of your host zone:
+
+  sudo awg-manager setup
+
+If nothing else on the host relies on masquerade in your host zone (e.g. home),
+you can optionally remove the legacy masquerade rule:
+
+  sudo firewall-cmd --permanent --zone=home --remove-masquerade && sudo firewall-cmd --reload
+MSG
+  fi
 }
