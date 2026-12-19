@@ -33,9 +33,11 @@ Note: upgrading from < 0.3.0 — breaking configuration changes:
   2. User config (~/.config/awg-manager/config.toml), user relay state, and
      systemd/user/awg-manager-ddns.service were removed. Use
      /etc/awg-manager/config.toml, /var/lib/awg-manager/relays.json, and the
-     system awg-manager-ddns.service. If the old user unit was enabled:
+     system awg-manager-ddns.service. If the old user unit was enabled,
+     disable it and enable the system unit after updating config.toml:
 
        systemctl --user disable --now awg-manager-ddns.service
+       sudo systemctl enable --now awg-manager-ddns.service
 MSG
   fi
 }
