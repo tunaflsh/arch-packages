@@ -1,6 +1,6 @@
 pkgbase = awg-manager-git
 	pkgdesc = Standalone CLI and Netlink DDNS daemon for managing an AmneziaWG VPN host
-	pkgver = 0.4.0.r0.ga4c9def09b
+	pkgver = 0.4.1.r0.g34c8181b36
 	pkgrel = 1
 	url = https://github.com/tunaflsh/awg-manager
 	install = awg-manager-git.install

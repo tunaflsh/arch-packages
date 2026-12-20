@@ -2,7 +2,7 @@
 
 pkgname=awg-manager-git
 _pkgname=awg-manager
-pkgver=0.4.0.r0.ga4c9def09b
+pkgver=0.4.1.r0.g34c8181b36
 pkgrel=1
 pkgdesc='Standalone CLI and Netlink DDNS daemon for managing an AmneziaWG VPN host'
 arch=('x86_64' 'aarch64')

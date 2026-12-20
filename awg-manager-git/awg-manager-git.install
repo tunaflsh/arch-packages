@@ -70,4 +70,15 @@ Note: upgrading from < 0.4.0 — breaking config schema changes in /etc/awg-mana
      expansion was removed).
 MSG
   fi
+
+  if (( $(vercmp "$2" 0.4.1) < 0 )); then
+    cat <<'MSG'
+
+Note: upgrading from < 0.4.1 — shell completion now reads a non-secret peer
+index at /var/cache/awg-manager/peers.json (names and enabled/disabled status
+only). Run sync once to populate it for existing peers:
+
+  sudo awg-manager sync
+MSG
+  fi
 }
